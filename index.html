@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Text Fixer Tool</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", Arial, sans-serif; background: linear-gradient(135deg,#fff3c4,#d6ecff);
+           margin: 0; padding: 20px; color: #2c3e50; }
+    .container { max-width: 760px; margin: auto; }
+    h1 { text-align: center; margin-bottom: 4px; }
+    .subtitle { text-align: center; color: #555; margin-bottom: 20px; }
+    .card { background: #fff; padding: 18px 22px; margin-bottom: 18px; border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+    h2 { margin-top: 0; font-size: 19px; color: #1e6fd9; }
+    label { display: block; font-weight: 600; margin: 10px 0 4px; }
+    input[type=text], textarea, select { width: 100%; padding: 9px; border: 1px solid #bbb;
+            border-radius: 6px; font-size: 15px; }
+    textarea { min-height: 80px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 180px; }
+    button { margin-top: 12px; margin-right: 6px; padding: 9px 16px; background: #1e90ff; color: #fff;
+             border: none; border-radius: 6px; cursor: pointer; font-size: 15px; }
+    button:hover { background: #0b6fd1; }
+    button.secondary { background: #7f8c8d; }
+    button.secondary:hover { background: #636e6f; }
+    .output { margin-top: 12px; padding: 10px; background: #f1f8ff; border-left: 4px solid #1e90ff;
+              border-radius: 4px; min-height: 20px; white-space: pre-wrap; word-break: break-word; }
+    .output.error { background: #fdecea; border-left-color: #c0392b; color: #c0392b; }
+    .output.success { background: #eafaf1; border-left-color: #27ae60; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 14px; }
+    th { background: #eef5ff; }
+    ul#history { padding-left: 20px; max-height: 160px; overflow-y: auto; }
+    .checkbox { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-weight: normal; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🔧 My Text Fixer Tool</h1>
+  <p class="subtitle">Check data types, convert values, replace words, and handle errors safely.</p>
+
+  <!-- 1. DATA TYPE CHECKER -->
+  <div class="card">
+    <h2>1. Data Type Checker</h2>
+    <label for="typeInput">Enter a value</label>
+    <input type="text" id="typeInput" placeholder="Try: 42, 3.14, true, null, undefined, [1,2], {&quot;a&quot;:1}, hello">
+    <button onclick="checkType()">Check Type</button>
+    <div class="output" id="typeOutput"></div>
+  </div>
+
+  <!-- 2. VALUE CONVERTER -->
+  <div class="card">
+    <h2>2. Value Converter</h2>
+    <label for="convertInput">Enter a value to convert</label>
+    <input type="text" id="convertInput" placeholder="e.g. 123, 45.67px, true, apple,banana,mango">
+    <button onclick="convertValue()">Convert</button>
+    <div class="output" id="convertOutput"></div>
+  </div>
+
+  <!-- 3. WORD REPLACER -->
+  <div class="card">
+    <h2>3. Word Replacer</h2>
+    <label for="sentence">Sentence</label>
+    <textarea id="sentence" placeholder="e.g. I like apples. Apples are tasty."></textarea>
+    <div class="row">
+      <div>
+        <label for="oldWord">Word to replace</label>
+        <input type="text" id="oldWord" placeholder="apples">
+      </div>
+      <div>
+        <label for="newWord">Replace with</label>
+        <input type="text" id="newWord" placeholder="mangoes">
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label class="checkbox"><input type="checkbox" id="ignoreCase" checked> Ignore case</label>
+      <label class="checkbox"><input type="checkbox" id="wholeWord" checked> Whole word only</label>
+      <label class="checkbox"><input type="checkbox" id="replaceAll" checked> Replace all</label>
+    </div>
+    <button onclick="replaceWord()">Replace</button>
+    <div class="output" id="replaceOutput"></div>
+  </div>
+
+  <!-- 4. TEXT CLEANER -->
+  <div class="card">
+    <h2>4. Text Cleaner &amp; Counter</h2>
+    <label for="cleanInput">Messy text</label>
+    <textarea id="cleanInput" placeholder="   this   is   MESSY    text   "></textarea>
+    <label for="cleanMode">Fix style</label>
+    <select id="cleanMode">
+      <option value="spaces">Remove extra spaces</option>
+      <option value="sentence">Sentence case</option>
+      <option value="title">Title Case</option>
+      <option value="upper">UPPERCASE</option>
+      <option value="lower">lowercase</option>
+    </select>
+    <button onclick="cleanText()">Fix Text</button>
+    <div class="output" id="cleanOutput"></div>
+  </div>
+
+  <!-- 5. SAFE ERROR HANDLING -->
+  <div class="card">
+    <h2>5. Safe Error Handling</h2>
+    <label for="jsonInput">Enter JSON to parse</label>
+    <input type="text" id="jsonInput" placeholder='{"name":"Asha","age":20}'>
+    <button onclick="parseSafely()">Parse JSON</button>
+    <button class="secondary" onclick="triggerError()">Trigger Sample Error</button>
+    <div class="output" id="errorOutput"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h2>Activity History</h2>
+    <ul id="history"><li>No actions yet.</li></ul>
+    <button class="secondary" onclick="resetAll()">Reset Everything</button>
+  </div>
+</div>
+
+<script>
+  // ---------- Helpers ----------
+  const $ = (id) => document.getElementById(id);
+
+  function show(id, message, status) {
+    const el = $(id);
+    el.className = "output" + (status ? " " + status : "");
+    el.innerHTML = message;
+  }
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function log(message) {
+    const list = $("history");
+    if (list.children.length === 1 && list.children[0].textContent === "No actions yet.") list.innerHTML = "";
+    const li = document.createElement("li");
+    li.textContent = new Date().toLocaleTimeString() + " - " + message;
+    list.prepend(li);
+  }
+
+  // Turn typed text into a real JavaScript value
+  function parseValue(raw) {
+    const text = raw.trim();
+    if (text === "") return "";
+    if (text === "null") return null;
+    if (text === "undefined") return undefined;
+    if (text.toLowerCase() === "true") return true;
+    if (text.toLowerCase() === "false") return false;
+    if (!isNaN(text)) return Number(text);
+    try { return JSON.parse(text); } catch (e) { return raw; }
+  }
+
+  // ---------- 1. Data type checker ----------
+  function checkType() {
+    const raw = $("typeInput").value;
+    if (raw.trim() === "") { show("typeOutput", "Please enter a value first.", "error"); return; }
+
+    const value = parseValue(raw);
+    let type = typeof value;
+    if (value === null) type = "null";
+    else if (Array.isArray(value)) type = "array";
+    else if (typeof value === "number" && Number.isNaN(value)) type = "NaN";
+
+    show("typeOutput",
+      `<table>
+        <tr><th>Input</th><td>${escapeHTML(raw)}</td></tr>
+        <tr><th>Detected type</th><td><b>${type}</b></td></tr>
+        <tr><th>typeof result</th><td>${typeof value}</td></tr>
+        <tr><th>Truthy / Falsy</th><td>${value ? "truthy" : "falsy"}</td></tr>
+      </table>`, "success");
+    log("Checked type of '" + raw + "' → " + type);
+  }
+
+  // ---------- 2. Value converter ----------
+  function convertValue() {
+    const raw = $("convertInput").value;
+    if (raw.trim() === "") { show("convertOutput", "Please enter a value to convert.", "error"); return; }
+
+    const num = Number(raw);
+    const parts = raw.split(",").map(s => s.trim());
+
+    show("convertOutput",
+      `<table>
+        <tr><th>Conversion</th><th>Result</th></tr>
+        <tr><td>Number(value)</td><td>${isNaN(num) ? "NaN (not a valid number)" : num}</td></tr>
+        <tr><td>parseInt(value)</td><td>${parseInt(raw)}</td></tr>
+        <tr><td>parseFloat(value)</td><td>${parseFloat(raw)}</td></tr>
+        <tr><td>String(value)</td><td>"${escapeHTML(String(raw))}"</td></tr>
+        <tr><td>Boolean(value)</td><td>${Boolean(raw)}</td></tr>
+        <tr><td>Split by comma → Array</td><td>[${parts.map(p => '"' + escapeHTML(p) + '"').join(", ")}]</td></tr>
+        <tr><td>Number → fixed 2 decimals</td><td>${isNaN(num) ? "N/A" : num.toFixed(2)}</td></tr>
+      </table>`, "success");
+    log("Converted '" + raw + "'");
+  }
+
+  // ---------- 3. Word replacer ----------
+  function replaceWord() {
+    const sentence = $("sentence").value;
+    const oldWord = $("oldWord").value.trim();
+    const newWord = $("newWord").value;
+
+    if (typeof sentence !== "string" || sentence.trim() === "") {
+      show("replaceOutput", "Please enter a sentence.", "error"); return;
+    }
+    if (oldWord === "") {
+      show("replaceOutput", "Please enter the word you want to replace.", "error"); return;
+    }
+
+    let pattern = escapeRegExp(oldWord);
+    if ($("wholeWord").checked) pattern = "\\b" + pattern + "\\b";
+    let flags = ($("replaceAll").checked ? "g" : "") + ($("ignoreCase").checked ? "i" : "");
+    const regex = new RegExp(pattern, flags);
+
+    const matches = sentence.match(new RegExp(pattern, "g" + ($("ignoreCase").checked ? "i" : ""))) || [];
+    if (matches.length === 0) {
+      show("replaceOutput", `"${escapeHTML(oldWord)}" was not found in the sentence.`, "error"); return;
+    }
+
+    const result = sentence.replace(regex, newWord);
+    const count = $("replaceAll").checked ? matches.length : 1;
+    show("replaceOutput", `<b>Fixed sentence:</b>\n${escapeHTML(result)}\n\n<b>Replacements made:</b> ${count}`, "success");
+    log(`Replaced '${oldWord}' with '${newWord}' (${count}x)`);
+  }
+
+  // ---------- 4. Text cleaner & counter ----------
+  function cleanText() {
+    const text = $("cleanInput").value;
+    if (text.trim() === "") { show("cleanOutput", "Please enter some text.", "error"); return; }
+
+    let result = text.replace(/\s+/g, " ").trim();
+    switch ($("cleanMode").value) {
+      case "sentence":
+        result = result.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, c => c.toUpperCase()); break;
+      case "title":
+        result = result.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); break;
+      case "upper": result = result.toUpperCase(); break;
+      case "lower": result = result.toLowerCase(); break;
+    }
+    const words = result === "" ? 0 : result.split(" ").length;
+    show("cleanOutput",
+      `${escapeHTML(result)}\n\nCharacters: ${result.length} | Words: ${words}`, "success");
+    log("Cleaned text using mode: " + $("cleanMode").value);
+  }
+
+  // ---------- 5. Safe error handling ----------
+  function parseSafely() {
+    const text = $("jsonInput").value;
+    try {
+      if (text.trim() === "") throw new Error("Input is empty. Please enter some JSON.");
+      const obj = JSON.parse(text);
+      show("errorOutput",
+        `Parsed successfully!\nType: ${Array.isArray(obj) ? "array" : typeof obj}\nValue: ${escapeHTML(JSON.stringify(obj, null, 2))}`,
+        "success");
+      log("JSON parsed successfully");
+    } catch (err) {
+      show("errorOutput", `Oops! Something went wrong.\n${err.name}: ${escapeHTML(err.message)}`, "error");
+      log("Error caught: " + err.name);
+    } finally {
+      console.log("Parse attempt finished.");
+    }
+  }
+
+  function triggerError() {
+    try {
+      const data = undefined;
+      data.name.toUpperCase(); // intentionally causes a TypeError
+    } catch (err) {
+      show("errorOutput", `Error caught safely, page did not crash.\n${err.name}: ${escapeHTML(err.message)}`, "error");
+      log("Sample error caught: " + err.name);
+    }
+  }
+
+  // ---------- Reset ----------
+  function resetAll() {
+    document.querySelectorAll("input[type=text], textarea").forEach(el => el.value = "");
+    document.querySelectorAll(".output").forEach(el => { el.className = "output"; el.innerHTML = ""; });
+    $("history").innerHTML = "<li>No actions yet.</li>";
+  }
+</script>
+</body>
+</html>
